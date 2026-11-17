@@ -1,7 +1,7 @@
 from datetime import datetime,timedelta
 from zoneinfo import ZoneInfo
 import streamlit as st
-import streamlit.compontents.v1 as components
+import streamlit.components.v1 as components
 
 def play_bell():
     compontents.html("""<script>
