@@ -320,6 +320,7 @@ while True:
         unsafe_allow_html=True
     )
 
+    play_bell()
 
     # 60秒待つ
     time.sleep(60)
