@@ -10,7 +10,6 @@ def play_bell():
     audio.play();
     </script>""",height=0)
 
-st.audio("https://actions.google.com/sounds/v1/ararms/beep\short.ogg")
 
 st.markdown(
     """
