@@ -1,6 +1,14 @@
 from datetime import datetime,timedelta
 from zoneinfo import ZoneInfo
 import streamlit as st
+import streamlit.compontents.v1 as components
+
+def play_bell():
+    compontents.html("""<script>
+    const audio = new Audio(
+    "https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+    audio.play();
+    </script>""",height=0)
 
 st.markdown(
     """
@@ -10,7 +18,7 @@ st.markdown(
         padding: 30px;
         font-size: 40px;
         text-align: center;
-    ">
+        ">
         時間割
     </div>
     """,
@@ -53,9 +61,8 @@ from datetime import date, timedelta
 year = 2026
 
 
-# =========================
 # 設定
-# =========================
+
 
 CLASS_TIME = 50
 BREAK_TIME = 10
@@ -63,11 +70,9 @@ BREAK_TIME = 10
 FIRST_START = datetime.strptime("08:40", "%H:%M")
 LUNCH_END = datetime.strptime("13:15", "%H:%M")
 
-# 月=0 火=1 水=2 木=3 金=4 土=5 日=6
 today_weekday = datetime.now(ZoneInfo("Asia/Tokyo")).weekday()
 #today_weekday = 3
 
-# 水曜だけ6限
 if today_weekday == 2:
     max_period = 6
 elif today_weekday == 3:
@@ -75,9 +80,6 @@ elif today_weekday == 3:
 else:
     max_period = 7
 
-# =========================
-# 時間割生成
-# =========================
 
 schedule = []
 
@@ -105,9 +107,6 @@ for period in range(1, max_period + 1):
     else:
         current = end + timedelta(minutes=BREAK_TIME)
 
-# =========================
-# SHR / LHR
-# =========================
 
 last_end = end
 
@@ -121,8 +120,7 @@ if today_weekday == 3:
     schedule.append({
         "name": "LHR",
         "start": after_break.strftime("%H:%M"),
-        "end": lhr_end.strftime("%H:%M")
-    })
+        "end": lhr_end.strftime("%H:%M")})
 
 else:
 
@@ -131,12 +129,11 @@ else:
     schedule.append({
         "name": "SHR",
         "start": after_break.strftime("%H:%M"),
-        "end": shr_end.strftime("%H:%M")
-    })
+        "end": shr_end.strftime("%H:%M")})
 
-# =========================
 # 今日の予定表示
-# =========================
+
+
 st.write("===== 今日の予定 =====")
 
 for item in schedule:
@@ -144,38 +141,29 @@ for item in schedule:
 
 st.write("=====================")
 
-# =========================
-# 通知済み管理
-# =========================
 
 already_done = set()
 
-# =========================
-# メインループ
-# =========================
+
 
 while True:
 
     # 現在時刻を取得
     now_datetime = datetime.now(ZoneInfo("Asia/Tokyo"))
 
-    # 秒を四捨五入
+
     if now_datetime.second >= 30:
         now_datetime += timedelta(minutes=1)
 
-    # 秒を0にする
     now_datetime = now_datetime.replace(second=0, microsecond=0)
 
-    # 判定用の時刻
     now = now_datetime.time()
 
-    # 通知用の文字
     now_text = now.strftime("%H:%M")
 
 
-    # -----------------
-    # 昼休み予鈴
-    # -----------------
+    # 昼休み予
+
 
     if now_text == "13:10" and "lunch_warning" not in already_done:
 
@@ -184,7 +172,8 @@ while True:
         st.markdown(
             """
             <audio autoplay>
-                <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/ogg">
+                <source src="https://actions.google.com/sounds/v1/alarms/
+                alarm_clock.ogg" type="audio/ogg">
             </audio>
             """,
             unsafe_allow_html=True
@@ -193,20 +182,17 @@ while True:
         already_done.add("lunch_warning")
 
 
-    # -----------------
+
     # 日直面談
-    # -----------------
 
     if now_text == "12:55" and "nichoku" not in already_done:
 
         st.write("日直面談の時間です！")
-
+        play_bell()
         already_done.add("nichoku")
 
-
-    # -----------------
     # 授業通知
-    # -----------------
+
 
     for item in schedule:
 
@@ -224,7 +210,7 @@ while True:
         if now_text == notify_time and start_key not in already_done:
 
             st.write(f"あと3分で {item['name']} が始まります！")
-
+            play_bell()
             already_done.add(start_key)
 
 
@@ -233,12 +219,10 @@ while True:
 
             st.write(f"{item['name']} が終わりました！")
 
-            already_done.add(end_key)
+            already_don
+            e.add(end_key)
 
-
-    # =========================
     # 現在の状態を判定
-    # =========================
 
     state = "放課後です"
 
@@ -295,9 +279,7 @@ while True:
                 break
 
 
-    # =========================
-    # 色を決める
-    # =========================
+
 
     if "授業中" in state:
 
@@ -319,10 +301,7 @@ while True:
         bg_color = "#EEEEEE"
         text_color = "#555555"
 
-
-    # =========================
     # 画面に表示
-    # =========================
 
     st.markdown(
         f"""
@@ -347,4 +326,3 @@ while True:
 
     #st.write(state)
     time.sleep(60)
-    
