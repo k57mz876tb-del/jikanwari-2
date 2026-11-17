@@ -323,7 +323,6 @@ while True:
 
     # 60秒待つ
     time.sleep(60)
-    play_bell()
 
     #st.write(state)
     time.sleep(60)
