@@ -4,7 +4,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 def play_bell():
-    compontents.html("""<script>
+    components.html("""<script>
     const audio = new Audio(
     "https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
     audio.play();
