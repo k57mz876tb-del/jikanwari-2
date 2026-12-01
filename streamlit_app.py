@@ -3,13 +3,21 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 import streamlit.components.v1 as components
 
-def play_bell():
-    components.html("""<script>
-    const audio = new Audio(
-    "https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
-    audio.play();
-    </script>""",height=0)
+from pathlib import path
+import streamlit.components.v1 as components
+import base64
 
+def play_bell():
+    audio_path = Path(__file__).parent / "bell.mp3"
+    audio_data = base64.b64encode(
+        audio_path.read_bytes()
+    ).decode()
+    components.html(f"""
+        <audio autoplay>
+            <source src="data:audio/mpeg;base64,{audio_data}"
+                    type="audio/mpeg">
+        </audio>
+    """, height=0)
 
 st.markdown(
     """
