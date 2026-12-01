@@ -8,7 +8,7 @@ import streamlit.components.v1 as components
 import base64
 
 def play_bell():
-    audio_path = Path(__file__).parent / "bell.mp3"
+    audio_path = Path(__file__).parent / "daravisuals-digital-alarm-beep-sfx-497068.mp3"
     audio_data = base64.b64encode(
         audio_path.read_bytes()
     ).decode()
