@@ -150,140 +150,138 @@ for item in schedule:
 st.write("=====================")
 
 
-already_done = set()
-
-
-
-while True:
+if "already_done" not in st.session_state:
+    st.session_state.already_done = set()
+already_done = st.session_state.already_done
 
     # 現在時刻を取得
-    now_datetime = datetime.now(ZoneInfo("Asia/Tokyo"))
+now_datetime = datetime.now(ZoneInfo("Asia/Tokyo"))
 
 
-    if now_datetime.second >= 30:
-        now_datetime += timedelta(minutes=1)
+if now_datetime.second >= 30:
+    now_datetime += timedelta(minutes=1)
 
-    now_datetime = now_datetime.replace(second=0, microsecond=0)
+now_datetime = now_datetime.replace(second=0, microsecond=0)
 
-    now = now_datetime.time()
+now = now_datetime.time()
 
-    now_text = now.strftime("%H:%M")
+now_text = now.strftime("%H:%M")
 
 
     # 昼休み予
 
 
-    if now_text == "13:10" and "lunch_warning" not in already_done:
+if now_text == "13:10" and "lunch_warning" not in already_done:
 
-        st.write("あと5分で5時間目が始まります！")
+    st.write("あと5分で5時間目が始まります！")
 
-        st.markdown(
-            """
-            <audio autoplay>
-                <source src="https://actions.google.com/sounds/v1/alarms/
-                alarm_clock.ogg" type="audio/ogg">
-            </audio>
-            """,
-            unsafe_allow_html=True
+    st.markdown(
+         """
+        <audio autoplay>
+            <source src="https://actions.google.com/sounds/v1/alarms/
+            alarm_clock.ogg" type="audio/ogg">
+        </audio>
+        """,
+        unsafe_allow_html=True
         )
 
-        already_done.add("lunch_warning")
+    already_done.add("lunch_warning")
 
 
 
     # 日直面談
 
-    if now_text == "12:55" and "nichoku" not in already_done:
+if now_text == "12:55" and "nichoku" not in already_done:
 
-        st.write("日直面談の時間です！")
-        play_bell()
-        already_done.add("nichoku")
+    st.write("日直面談の時間です！")
+    play_bell()
+    already_done.add("nichoku")
 
     # 授業通知
 
 
-    for item in schedule:
+for item in schedule:
 
-        start_key = item["name"] + "_start"
-        end_key = item["name"] + "_end"
+    start_key = item["name"] + "_start"
+    end_key = item["name"] + "_end"
 
         # 開始3分前
-        notify_time = (
-            datetime.strptime(item["start"], "%H:%M")
-            - timedelta(minutes=3)
-        ).strftime("%H:%M")
+    notify_time = (
+        datetime.strptime(item["start"], "%H:%M")
+        - timedelta(minutes=3)
+     ).strftime("%H:%M")
 
 
         # 3分前通知
-        if now_text == notify_time and start_key not in already_done:
+    if now_text == notify_time and start_key not in already_done:
 
-            st.write(f"あと3分で {item['name']} が始まります！")
-            play_bell()
-            already_done.add(start_key)
+        st.write(f"あと3分で {item['name']} が始まります！")
+        play_bell()
+        already_done.add(start_key)
 
 
         # 終了通知
-        if now_text == item["end"] and end_key not in already_done:
+    if now_text == item["end"] and end_key not in already_done:
 
-            st.write(f"{item['name']} が終わりました！")
+        st.write(f"{item['name']} が終わりました！")
 
-            already_done.add(end_key)
+        already_done.add(end_key)
 
     # 現在の状態を判定
 
-    state = "放課後です"
+state = "放課後です"
 
-    for i, item in enumerate(schedule):
+for i, item in enumerate(schedule):
 
-        start = datetime.strptime(
-            item["start"], "%H:%M"
-        ).time()
+    start = datetime.strptime(
+        item["start"], "%H:%M"
+    ).time()
 
-        end = datetime.strptime(
-            item["end"], "%H:%M"
-        ).time()
+    end = datetime.strptime(
+        item["end"], "%H:%M"
+    ).time()
 
 
         # 授業中
-        if start <= now < end:
+    if start <= now < end:
 
-            state = f"{item['name']}の授業中です"
+        state = f"{item['name']}の授業中です"
 
-            break
+        break
 
 
         # 休み時間
-        if i < len(schedule) - 1:
+    if i < len(schedule) - 1:
 
-            next_start = datetime.strptime(
-                schedule[i + 1]["start"], "%H:%M"
-            ).time()
+        next_start = datetime.strptime(
+            schedule[i + 1]["start"], "%H:%M"
+         ).time()
 
-            if end <= now < next_start:
+        if end <= now < next_start:
 
-                now_minutes = now.hour * 60 + now.minute
+            now_minutes = now.hour * 60 + now.minute
 
-                next_minutes = (
-                    next_start.hour * 60
-                    + next_start.minute
-                )
+            next_minutes = (
+                next_start.hour * 60
+                 + next_start.minute
+             )
 
                 # 3分以内
-                if next_minutes - now_minutes <= 3:
+            if next_minutes - now_minutes <= 3:
 
-                    next_item = schedule[i + 1]
+                next_item = schedule[i + 1]
 
-                    state = (
-                        f"休み時間です<br>"
-                        f"あと3分以内で<br>"
-                        f"{next_item['name']}が始まります！"
+                state = (
+                    f"休み時間です<br>"
+                    f"あと3分以内で<br>"
+                    f"{next_item['name']}が始まります！"
                     )
 
-                else:
+             else:
 
-                    state = "休み時間です"
+                state = "休み時間です"
 
-                break
+            break
 
 
 
