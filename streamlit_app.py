@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 import streamlit.components.v1 as components
 
-from pathlib import path
+from pathlib import Path
 import base64
 
 def play_bell():
