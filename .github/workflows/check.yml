@@ -1,0 +1,24 @@
+name: Python Check
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check Python syntax
+        run: python -m py_compile streamlit_app.py
+
+      - name: Check audio file
+        run: test -f daravisuals-digital-alarm-beep-sfx-497068.mp3
