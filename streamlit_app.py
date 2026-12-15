@@ -277,7 +277,7 @@ for i, item in enumerate(schedule):
                     f"{next_item['name']}が始まります！"
                     )
 
-             else:
+         else:
 
                 state = "休み時間です"
 
