@@ -227,8 +227,7 @@ while True:
 
             st.write(f"{item['name']} が終わりました！")
 
-            already_don
-            e.add(end_key)
+            already_done.add(end_key)
 
     # 現在の状態を判定
 
